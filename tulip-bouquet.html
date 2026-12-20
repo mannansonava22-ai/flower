@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tulip Bouquet</title>
+<meta name="claude:search" content="An animated pink tulip bouquet wrapped in kraft paper with a pink ribbon bow, drawn in SVG with a pixel-mosaic diamond-art look. Stems grow, tulips bloom, warm light rays and floating petals play on a black background and loop.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  /* ---------- LAYOUT: black stage, bouquet always centered, proportions preserved ---------- */
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  svg#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #pixbtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    font:12px system-ui,sans-serif;color:#c9a27a;background:rgba(0,0,0,.45);
+    border:1px solid #4a3622;border-radius:14px;padding:6px 12px;cursor:pointer;opacity:.6}
+  #pixbtn:hover{opacity:1}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 720 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <!-- Pixel-mosaic filter: samples one 2x2 spot per 6x6 tile, then dilates it into a solid block -->
+  <filter id="pix" filterUnits="userSpaceOnUse" x="0" y="0" width="720" height="1000">
+    <feFlood x="2" y="2" width="2" height="2"/>
+    <feComposite width="6" height="6"/>
+    <feTile result="tile"/>
+    <feComposite in="SourceGraphic" in2="tile" operator="in"/>
+    <feMorphology operator="dilate" radius="3"/>
+  </filter>
+  <!-- Diamond-drill dot texture laid over everything -->
+  <pattern id="drills" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" fill="#fff" fill-opacity=".05"/><circle cx="2" cy="2" r="1.45" fill="#fff" fill-opacity=".1"/>
+    <path d="M0,4H4M4,0V4" stroke="#000" stroke-opacity=".28" stroke-width=".7"/>
+  </pattern>
+
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#7a5129" stop-opacity=".9"/><stop offset=".45" stop-color="#3b2713" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f1c58a" stop-opacity=".34"/><stop offset=".7" stop-color="#c58a4a" stop-opacity=".09"/><stop offset="1" stop-color="#c58a4a" stop-opacity="0"/></linearGradient>
+
+  <!-- Tulip petal shading: pale rim -> coral body -> deep crimson base -->
+  <linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7bdb3"/><stop offset=".35" stop-color="#ec7f84"/><stop offset="1" stop-color="#b93a4c"/></linearGradient>
+  <linearGradient id="pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fad0c4"/><stop offset=".4" stop-color="#f0969a"/><stop offset="1" stop-color="#cc4d5c"/></linearGradient>
+  <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9606c"/><stop offset="1" stop-color="#8f2639"/></linearGradient>
+  <linearGradient id="ps" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b2a3d"/><stop offset=".5" stop-color="#e0707b"/><stop offset="1" stop-color="#b73a4c"/></linearGradient>
+  <radialGradient id="hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+
+  <linearGradient id="lf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d4a22"/><stop offset=".5" stop-color="#3f8038"/><stop offset="1" stop-color="#1a421f"/></linearGradient>
+  <linearGradient id="paperB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1f13"/><stop offset="1" stop-color="#5a4229"/></linearGradient>
+  <linearGradient id="paperL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6a074"/><stop offset=".55" stop-color="#9c7a52"/><stop offset="1" stop-color="#6e5334"/></linearGradient>
+  <linearGradient id="paperR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8935f"/><stop offset=".6" stop-color="#8a6a45"/><stop offset="1" stop-color="#5d452c"/></linearGradient>
+  <linearGradient id="twist" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a98457"/><stop offset=".45" stop-color="#e0bb88"/><stop offset="1" stop-color="#9a764b"/></linearGradient>
+  <linearGradient id="rib" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2b1ab"/><stop offset="1" stop-color="#cf7b7c"/></linearGradient>
+</defs>
+
+<rect width="720" height="1000" fill="#000"/>
+
+<!-- Everything lives in #world so the global fade-in/out and pixel filter apply to all of it -->
+<g id="world" filter="url(#pix)">
+  <!-- CINEMATIC SPOTLIGHT: warm glow behind bouquet + diagonal light rays from upper left -->
+  <ellipse id="glow" cx="360" cy="500" rx="360" ry="470" fill="url(#glow)" opacity="0"/>
+  <g id="rays" opacity="0" style="mix-blend-mode:screen">
+    <path d="M0,0H110L560,930H330Z" fill="url(#ray)"/>
+    <path d="M150,0H215L640,900H520Z" fill="url(#ray)" opacity=".7"/>
+    <path d="M-60,120L40,0H70L330,860H210Z" fill="url(#ray)" opacity=".8"/>
+  </g>
+
+  <g id="bouquet">
+    <g id="twist"></g>
+    <g id="backPaper"></g>
+    <g id="stems"></g>
+    <g id="leaves"></g>
+    <g id="gyp"></g>
+    <g id="tulips"></g>
+    <g id="frontPaper"></g>
+    <g id="ribbon"></g>
+  </g>
+  <g id="parts"></g>
+</g>
+<rect id="mosaic" width="720" height="1000" fill="url(#drills)" style="mix-blend-mode:overlay;pointer-events:none"/>
+</svg>
+<button id="pixbtn" type="button">Pixel look: on</button>
+
+<script>
+/* ============================== HELPERS ============================== */
+const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));                      // progress of t between a and b (0..1)
+const eo=x=>1-Math.pow(1-x,3);                               // ease-out cubic
+const eb=x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}; // ease-out-back (soft overshoot)
+let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647; // seeded RNG so the loop is identical each time
+const mk=(tag,at,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent&&parent.appendChild(e);return e};
+const T=19;                                                  // loop length in seconds
+
+/* ============================== PAPER WRAP ============================== */
+// Dark inner back of the cone
+$('backPaper').innerHTML=`<path d="M185,392 C260,368 460,368 540,395 C520,520 440,700 408,812 L312,812 C280,700 205,520 185,392Z" fill="url(#paperB)"/>`;
+// Front flaps (V-fold) with fold creases, rim highlights and soft shadows
+$('frontPaper').innerHTML=`
+ <path d="M180,395 C215,432 300,472 372,522 C352,622 330,742 312,812 C230,690 195,520 180,395Z" fill="url(#paperL)"/>
+ <path d="M545,398 C505,442 430,482 372,522 C385,622 395,742 410,812 C490,690 540,520 545,398Z" fill="url(#paperR)"/>
+ <g fill="none" stroke-linecap="round">
+  <path d="M180,395 C215,432 300,472 372,522" stroke="#e3c08e" stroke-width="4" opacity=".8"/>
+  <path d="M545,398 C505,442 430,482 372,522" stroke="#d4ae78" stroke-width="4" opacity=".7"/>
+  <path d="M372,522 C352,622 330,742 312,812" stroke="#3a2916" stroke-width="3" opacity=".55"/>
+  <path d="M372,522 C385,622 395,742 410,812" stroke="#3a2916" stroke-width="3" opacity=".5"/>
+  <path d="M200,450 C240,520 290,610 322,760" stroke="#4a3520" stroke-width="2.5" opacity=".4"/>
+  <path d="M232,440 C270,530 312,620 336,770" stroke="#e8c999" stroke-width="2" opacity=".35"/>
+  <path d="M525,452 C490,530 445,620 398,770" stroke="#4a3520" stroke-width="2.5" opacity=".4"/>
+  <path d="M488,452 C455,530 425,640 392,780" stroke="#e8c999" stroke-width="2" opacity=".3"/>
+  <path d="M250,500 C300,520 340,560 360,600" stroke="#3a2916" stroke-width="2.5" opacity=".35"/>
+  <path d="M480,505 C430,525 395,565 372,610" stroke="#3a2916" stroke-width="2.5" opacity=".35"/>
+ </g>`;
+// Gathered twist at the bottom of the cone, with pleats
+$('twist').innerHTML=`
+ <path d="M316,808 C312,840 296,868 290,906 C322,928 398,928 430,906 C424,868 408,840 404,808Z" fill="url(#twist)"/>
+ <g fill="none" stroke-linecap="round">
+  <path d="M330,822 C322,860 316,890 312,916" stroke="#7a5a35" stroke-width="2.5" opacity=".6"/>
+  <path d="M352,826 C350,864 350,896 350,924" stroke="#7a5a35" stroke-width="2.5" opacity=".5"/>
+  <path d="M376,826 C380,864 384,896 388,924" stroke="#7a5a35" stroke-width="2.5" opacity=".5"/>
+  <path d="M400,820 C404,860 410,890 414,914" stroke="#7a5a35" stroke-width="2.5" opacity=".6"/>
+  <path d="M340,820 C336,856 330,886 326,912" stroke="#f3d6a6" stroke-width="2" opacity=".45"/>
+  <path d="M292,906 C322,928 398,928 430,906" stroke="#6b4d2c" stroke-width="3" opacity=".6"/></g>`;
+
+/* ============================== STEMS & LEAVES ============================== */
+const TU=[[360,150],[285,180],[435,178],[215,228],[320,222],[405,225],[500,235],
+          [175,300],[265,295],[360,298],[455,296],[545,308],[225,365],[310,372],[410,372],[495,362]];
+const stems=TU.map(([x,y],i)=>mk('path',{d:`M360,805 C360,${(805+y)/2+40} ${x},${(805+y)/2} ${x},${y+40}`,
+  fill:'none',stroke:i%2?'#2f6a2d':'#3c7c34','stroke-width':5.5,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':1,'stroke-dashoffset':1},$('stems')));
+// Long blade leaves fanning out of the paper; they start tall and settle shorter once the tulips arrive
+const LA=[-52,-40,-28,-17,-6,5,16,27,39,51,-34,22], leaves=LA.map((a,i)=>{
+  const w=26+rnd()*16,L=520,g=mk('g',{},$('leaves'));
+  mk('path',{d:`M0,0 C${w},${-L*.3} ${w*.9},${-L*.75} ${w*.1},${-L} C${-w*.7},${-L*.7} ${-w},${-L*.3} 0,0Z`,fill:'url(#lf)'},g);
+  mk('path',{d:`M0,-6 C4,${-L*.4} 4,${-L*.8} ${w*.1},${-L+10}`,fill:'none',stroke:'#8fc27a','stroke-opacity':.35,'stroke-width':2},g);
+  return {g,a,len:.95+rnd()*.15,x:360+a*.7};});
+// Baby's-breath filler: thin branching sprigs with tiny cream blossoms
+const gyp=[...Array(15)].map(()=>{
+  const g=mk('g',{},$('gyp')),tx=190+rnd()*340,ty=80+rnd()*190;
+  mk('path',{d:`M360,560 Q${(360+tx)/2},${(560+ty)/2-60} ${tx},${ty}`,fill:'none',stroke:'#5f7a3a','stroke-width':2},g);
+  for(let k=0;k<9;k++){const px=tx+(rnd()-.5)*46,py=ty+(rnd()-.2)*34;
+    mk('path',{d:`M${tx},${ty} L${px},${py}`,stroke:'#6f8a45','stroke-width':1.3},g);
+    mk('circle',{cx:px,cy:py,r:2.4+rnd()*2,fill:rnd()>.5?'#f1e8c4':'#d9d196'},g);}
+  return g;});
+
+/* ============================== TULIPS ============================== */
+// Each tulip = dark back petal, two side petals (they open outward), front petal, shading + creases
+const tulips=TU.map(([x,y],i)=>{
+  const sc=.95+rnd()*.22, flip=rnd()>.5?-1:1, rot=(rnd()-.5)*26, v=rnd()>.5?'pa':'pc';
+  const g=mk('g',{},$('tulips')),inner=mk('g',{transform:'translate(0,48)'},mk('g',{},g));
+  const st='stroke="#7d2033" stroke-opacity=".5" stroke-width="1.3" stroke-linejoin="round"';
+  inner.innerHTML=`
+   <path ${st} d="M-30,-4 C-44,-44 -30,-84 -10,-98 C-4,-78 6,-70 12,-60 C26,-80 40,-70 36,-40 C34,-20 30,-8 22,0Z" fill="url(#pb)"/>
+   <g class="L"><path ${st} d="M0,8 C-38,6 -46,-36 -30,-86 C-14,-62 -4,-44 0,-26Z" fill="url(#ps)"/></g>
+   <g class="R"><path ${st} d="M0,8 C38,6 46,-36 30,-86 C14,-62 4,-44 0,-26Z" fill="url(#ps)"/></g>
+   <path ${st} d="M-24,4 C-34,-28 -20,-66 0,-92 C20,-66 34,-28 24,4 C12,12 -12,12 -24,4Z" fill="url(#${v})"/>
+   <path d="M-2,-84 C-8,-60 -10,-30 -4,2" fill="none" stroke="#8e2a3c" stroke-opacity=".35" stroke-width="1.6"/>
+   <path d="M8,-80 C14,-56 14,-30 10,0" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+   <ellipse cx="-8" cy="-52" rx="11" ry="26" fill="url(#hl)"/>`;
+  return {g,L:inner.querySelector('.L'),R:inner.querySelector('.R'),x,y,sc,flip,rot,i};});
+
+/* ============================== RIBBON & BOW ============================== */
+const rb=$('ribbon');
+const band=mk('path',{d:'M314,806 C340,822 380,822 406,806',fill:'none',stroke:'#e8a09b','stroke-width':14,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':1,'stroke-dashoffset':1},rb);
+const bow=mk('g',{},rb), tails=mk('g',{},rb), knot=mk('g',{},rb);
+bow.innerHTML=`
+ <path d="M360,810 C318,760 232,758 236,806 C240,846 322,838 360,814Z" fill="url(#rib)" stroke="#b9615f" stroke-width="2.5"/>
+ <path d="M360,810 C402,760 488,758 484,806 C480,846 398,838 360,814Z" fill="url(#rib)" stroke="#b9615f" stroke-width="2.5"/>
+ <path d="M340,806 C300,784 262,786 252,806" fill="none" stroke="#fbd3cc" stroke-width="3" opacity=".6"/>
+ <path d="M380,806 C420,784 458,786 468,806" fill="none" stroke="#fbd3cc" stroke-width="3" opacity=".6"/>`;
+tails.innerHTML=`
+ <path d="M356,816 C336,858 308,896 278,938 L306,948 C330,908 356,868 368,822Z" fill="url(#rib)" stroke="#b9615f" stroke-width="2.5"/>
+ <path d="M364,816 C384,858 412,896 442,938 L414,948 C390,908 364,868 352,822Z" fill="url(#rib)" stroke="#b9615f" stroke-width="2.5"/>`;
+knot.innerHTML=`<rect x="342" y="796" width="36" height="28" rx="12" fill="#e08d8c" stroke="#b9615f" stroke-width="2.5"/><path d="M348,803 H372" stroke="#fbd3cc" stroke-width="3" opacity=".6"/>`;
+
+/* ============================== FLOATING PETALS & SPARKLES ============================== */
+const PC=['#eb958f','#e07f7e','#f4a9a2','#d9726f'];
+const petals=[...Array(46)].map(()=>{
+  const e=mk('path',{d:'M0,-8 C6,-5 7,3 0,8 C-7,3 -6,-5 0,-8Z',fill:PC[Math.floor(rnd()*4)]},$('parts'));
+  return {e,x:rnd()*620+50,s:.7+rnd()*1.2,per:9+rnd()*9,ph:rnd(),amp:14+rnd()*36,r:rnd()*360,sp:(rnd()-.5)*110};});
+const sparks=[...Array(26)].map(()=>{
+  const x=rnd()*660+30,y=rnd()*900+40,e=mk('path',{d:'M0,-4V4M-4,0H4',stroke:'#f3deb0','stroke-width':1.6,'stroke-linecap':'round',transform:`translate(${x},${y})`},$('parts'));
+  return {e,x,y,ph:rnd()*6.28,sp:.8+rnd()*1.6};});
+
+/* ============================== MAIN TIMELINE ============================== */
+/* 0.0-1.4s  twisted paper base appears        1.0-3.4s  cone grows, stems + tall leaves rise
+   3.2-6.2s  tulips drop in and bloom          3.4-6.5s  spotlight + light rays fade in
+   4.2-5.6s  leaves settle shorter             5.4-7.4s  ribbon draws on, bow pops open
+   7.4-17.8s floating petals, sparkles, gentle sway       17.8-19s  fade to black, loop    */
+const world=$('world'),bq=$('bouquet'),paperScale=(el,s)=>el.setAttribute('transform',`translate(360 812) scale(${.35+.65*s} ${s}) translate(-360 -812)`);
+const t0=performance.now(); let frames=0,lastT=t0,slow=0;
+function frame(now){
+  const t=((now-t0)/1000)%T, ft=now/1000;
+  // global fade in / out
+  world.setAttribute('opacity',Math.min(seg(t,0,.5),1-seg(t,T-1.2,T)).toFixed(3));
+  // light
+  const L=eo(seg(t,3.4,6.5));
+  $('glow').setAttribute('opacity',L); $('rays').setAttribute('opacity',(L*(.85+.15*Math.sin(ft*.7))).toFixed(3));
+  // gentle sway of the whole bouquet once it is finished
+  bq.setAttribute('transform',`rotate(${(Math.sin(ft*.6)*.7*seg(t,6,8)).toFixed(3)} 360 812)`);
+  // twisted base
+  const ts=eo(seg(t,.2,1.4)); $('twist').setAttribute('transform',`translate(360 910) scale(${.4+.6*ts} ${ts}) translate(-360 -910)`);
+  $('twist').setAttribute('opacity',ts);
+  // paper cone grows upward from the twist
+  const ps=eo(seg(t,1,3.2)); paperScale($('backPaper'),ps); paperScale($('frontPaper'),ps);
+  $('backPaper').setAttribute('opacity',clamp(ps*3)); $('frontPaper').setAttribute('opacity',clamp(ps*3));
+  // stems grow upward (dash offset), staggered
+  stems.forEach((s,i)=>s.setAttribute('stroke-dashoffset',(1-eo(seg(t,1.5+i*.07,3.3+i*.04))).toFixed(3)));
+  // leaves unfurl, then shorten
+  const shrink=eo(seg(t,4.2,5.6));
+  leaves.forEach((l,i)=>{const s=eo(seg(t,1.6+i*.1,3.5)),k=s*l.len*(1-.34*shrink);
+    l.g.setAttribute('transform',`translate(${l.x} 808) rotate(${l.a+Math.sin(ft*.8+i)*1.2}) scale(${.55+.45*s} ${k})`);});
+  // baby's breath
+  const gs=eo(seg(t,3.6,5.2)); gyp.forEach((g,i)=>{g.setAttribute('opacity',clamp(gs*1.5-i*.01));g.setAttribute('transform',`translate(0 ${(1-gs)*40})`)});
+  // tulips: rise, scale up with overshoot, petals open outward
+  tulips.forEach(o=>{
+    const ts0=3.1+o.i*.17, s=seg(t,ts0,ts0+1.3), open=eo(seg(t,ts0+.2,ts0+1.7));
+    const k=o.sc*(.22+.78*eb(s)), sway=Math.sin(ft*.9+o.i*1.7)*1.5*seg(t,6,8);
+    o.g.setAttribute('opacity',clamp(s*4));
+    o.g.setAttribute('transform',`translate(${o.x} ${o.y+(1-eo(s))*90}) rotate(${o.rot+sway}) scale(${k*o.flip} ${k})`);
+    o.L.setAttribute('transform',`rotate(${(1-open)*22} 0 8)`); o.R.setAttribute('transform',`rotate(${-(1-open)*22} 0 8)`);});
+  // ribbon: band draws, knot pops, loops and tails expand
+  band.setAttribute('stroke-dashoffset',1-eo(seg(t,5.4,6.2)));
+  const pop=(g,a,b)=>{const s=eb(seg(t,a,b));g.setAttribute('transform',`translate(360 810) scale(${s}) translate(-360 -810)`);g.setAttribute('opacity',clamp(s*3))};
+  pop(knot,5.8,6.4); pop(bow,6,7.1); pop(tails,6.4,7.4);
+  // floating petals drift down in looping lanes, tumbling as they go
+  petals.forEach(p=>{const u=((ft/p.per+p.ph)%1);
+    p.e.setAttribute('transform',`translate(${(p.x+Math.sin(ft*.6+p.ph*6)*p.amp).toFixed(1)} ${(-30+u*1060).toFixed(1)}) rotate(${p.r+ft*p.sp}) scale(${p.s} ${p.s*Math.abs(Math.cos(ft*1.1+p.ph*9))*.7+p.s*.3})`);
+    p.e.setAttribute('opacity',Math.sqrt(Math.sin(Math.PI*u)).toFixed(2));});
+  sparks.forEach(s=>s.e.setAttribute('opacity',(Math.max(0,Math.sin(ft*s.sp+s.ph))*.9*L).toFixed(2)));
+  // performance guard: drop the pixel filter automatically on slow devices
+  frames++; if(now-lastT>1000){ if(frames<26&&++slow>1&&world.hasAttribute('filter')) setPix(false); frames=0; lastT=now; }
+  requestAnimationFrame(frame);
+}
+/* ============================== PIXEL LOOK TOGGLE ============================== */
+function setPix(on){ on?world.setAttribute('filter','url(#pix)'):world.removeAttribute('filter');
+  $('mosaic').style.display=on?'':'none'; $('pixbtn').textContent='Pixel look: '+(on?'on':'off'); }
+$('pixbtn').onclick=()=>setPix(!world.hasAttribute('filter'));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
